@@ -43,6 +43,10 @@
   "width": 1280,
   "height": 853
  },
+ "oxfer": {
+  "width": 1280,
+  "height": 853
+ },
  "quote-video": {
   "width": 1280,
   "height": 853
@@ -50,6 +54,10 @@
  "rencfs-layers": {
   "width": 1212,
   "height": 1214
+ },
+ "robsidian": {
+  "width": 1280,
+  "height": 800
  },
  "solar-eclipse": {
   "width": 1200,
@@ -60,10 +68,6 @@
   "height": 853
  },
  "weather-voodoo": {
-  "width": 1280,
-  "height": 853
- },
- "oxfer": {
   "width": 1280,
   "height": 853
  }

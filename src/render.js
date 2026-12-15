@@ -122,12 +122,18 @@ function filters(active) {
     return `<a class="filter-chip ${on ? 'active' : 'inactive'}" href="${filterHref(f.key)}" data-filter="${esc(f.key)}"${on ? ' aria-current="true"' : ''}>${esc(f.label)}</a>`;
   }).join('');
 }
+// Each gallery group has a stable anchor (/#ai-agents-coding-tools) so a
+// category can be shared as a link.
+function groupSlug(title) {
+  return String(title).toLowerCase().replace(/&/g, ' ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+}
 function gallery(ctx, active) {
   return D.GROUPS.map(g => {
     const items = g.ids.map(byId).filter(Boolean);
     const anyVisible = items.some(p => projectMatches(p, active));
-    return `<section class="group" data-group="${esc(g.title)}"${anyVisible ? '' : ' hidden'}>
-  <div class="group-header"><h2 class="group-title">${esc(g.title)}</h2><span class="group-line"></span></div>
+    const slug = groupSlug(g.title);
+    return `<section class="group" id="${esc(slug)}" data-group="${esc(g.title)}"${anyVisible ? '' : ' hidden'}>
+  <div class="group-header"><h2 class="group-title"><a class="group-link" href="/#${esc(slug)}" data-group-link="${esc(slug)}" title="Copy link to ${esc(g.title)}">${esc(g.title)}<span class="group-link-icon" aria-hidden="true">#</span></a></h2><span class="group-copied" role="status" aria-live="polite"></span><span class="group-line"></span></div>
   <div class="cards-grid">${items.map(p => card(p, ctx, !projectMatches(p, active))).join('\n')}</div>
 </section>`;
   }).join('\n') + `\n<div class="no-results" id="no-results" hidden>no projects match — <a href="/" data-filter="all">reset filter</a></div>`;
@@ -348,4 +354,4 @@ function notFound() {
 </div>`;
 }
 
-module.exports = { esc, safeUrl, counts, approx, repoKey, filterHref, filterTitle, home, detail, experiments, about, contribute, notFound, status };
+module.exports = { groupSlug, esc, safeUrl, counts, approx, repoKey, filterHref, filterTitle, home, detail, experiments, about, contribute, notFound, status };

@@ -148,6 +148,15 @@
     window.scrollTo({ top: y, behavior: instant ? 'auto' : 'smooth' });
   }
   function scrollTop() { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  // Group anchors (/#ai-apps): show everything so the group is visible, then
+  // scroll it in under the sticky nav and filter bar.
+  function scrollGroup(id, smooth) {
+    var el = $(id); if (!el || !el.classList.contains('group')) return false;
+    if (currentFilter !== 'all' || currentQuery) { currentFilter = 'all'; currentQuery = ''; applyFilter(); }
+    var y = el.getBoundingClientRect().top + window.scrollY - $('nav').offsetHeight - $('filter-bar').offsetHeight - 14;
+    window.scrollTo({ top: y, behavior: smooth ? 'smooth' : 'auto' });
+    return true;
+  }
 
   // The path is the source of truth for the filter: /f/<key> filters,
   // / shows everything. #projects jumps to the gallery, #terminal focuses
@@ -170,6 +179,7 @@
     if (changed || lm) { currentFilter = f; currentQuery = ''; applyFilter(); }
     if (h === 'terminal') { scrollTop(); focusTerminal(); return; }
     if (h === 'projects') { scrollGallery(false); return; }
+    if (h && f === 'all' && scrollGroup(h, userInitiated)) return;
     if (h) return; // any other in-page anchor (e.g. the skip link): leave it to the browser
     if (f !== 'all') scrollGallery(!userInitiated);
     else if (changed && userInitiated) scrollGallery(false);
@@ -187,6 +197,18 @@
     e.preventDefault();
     goFilter(a.dataset.filter || (a.dataset.nav === 'oss' ? 'oss' : 'all'));
     if (a.dataset.nav === 'home') scrollGallery(false);
+  });
+  // Clicking a group heading copies its shareable link and jumps to it.
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('.group-link');
+    if (!a || !plainClick(e)) return;
+    e.preventDefault();
+    var id = a.dataset.groupLink, url = location.origin + '/#' + id;
+    if (location.pathname !== '/' || location.hash !== '#' + id) history.pushState(null, '', '/#' + id);
+    scrollGroup(id, true);
+    var note = a.parentNode.parentNode.querySelector('.group-copied');
+    function show(t) { if (!note) return; note.textContent = t; clearTimeout(note._t); note._t = setTimeout(function () { note.textContent = ''; }, 1800); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(function () { show('link copied'); }, function () { show(''); });
   });
   // popstate fires for fragment navigation too, so it is the only listener needed.
   window.addEventListener('popstate', function () { applyRoute(true); });
